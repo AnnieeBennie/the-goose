@@ -24,6 +24,7 @@ COLOR_YELLOW = (241, 255, 111)
 
 IMAGE_PATH = "goose"
 PLAYER_IMAGES = os.listdir(IMAGE_PATH)
+button_path = os.path.join(os.path.dirname(__file__), "buttons", "button_x.png")
 
 bg = pygame.transform.scale(pygame.image.load('background.png'), (WIDTH, HEIGHT))
 bg_X1 = 0
@@ -45,12 +46,15 @@ def save_highest_score(score):
 
 def scroll_background():
     global bg_X1, bg_X2
-    bg_X1 -= bg_move
-    bg_X2 -= bg_move
-    if bg_X1 < -bg.get_width():
-        bg_X1 = bg.get_width()
-    if bg_X2 < -bg.get_width():
-        bg_X2 = bg.get_width()
+    
+    if current_window == "game":
+        bg_X1 -= bg_move
+        bg_X2 -= bg_move
+        if bg_X1 < -bg.get_width():
+            bg_X1 = bg.get_width()
+        if bg_X2 < -bg.get_width():
+            bg_X2 = bg.get_width()
+
     main_display.blit(bg, (bg_X1, 0))
     main_display.blit(bg, (bg_X2, 0))
 
@@ -186,7 +190,7 @@ def show_menu (paused=False):
     y_position = (HEIGHT - rectangle_height) // 2
 
     show_menu_rect = pygame.Surface((rectangle_width, rectangle_height))
-    #show_menu_rect.set_alpha(200)
+    show_menu_rect.set_alpha(200)
     show_menu_rect.fill(COLOR_PINK_MENU)
     
 
@@ -280,7 +284,88 @@ def show_menu (paused=False):
 
         
         pygame.display.flip()
+
+def show_credits_screen() :
+    global highest_score
+    global current_window
+    scroll_background()
+    credits_running = True
+
+    credits_font_path = os.path.join("fonts", "Silkscreen-Regular.ttf")
+    Font_credits = pygame.font.Font(credits_font_path, 78)
+
+    credits_text_font_path = os.path.join("fonts", "Bungee-Regular.ttf")
+    Font_credits_text = pygame.font.Font(credits_text_font_path, 40)
+
+    #rectangle
+    rectangle_width, rectangle_height = 722, 495
+    x_position = (WIDTH - rectangle_width) // 2
+    y_position = (HEIGHT - rectangle_height) // 2
+
+    show_credits_rect = pygame.Surface((rectangle_width,rectangle_height))
+    show_credits_rect.set_alpha(200)
+    show_credits_rect.fill(COLOR_BLUE)
+
+    title = Font_credits.render("CREDITS", True, COLOR_BLACK)
+    title2 = Font_credits.render("CREDITS", True, COLOR_YELLOW)
     
+    rect_center_x = x_position + rectangle_width // 2
+    title_rect = title.get_rect(center=(rect_center_x + 3, y_position + 120))
+    title2_rect = title2.get_rect(center=(rect_center_x - 3, y_position + 120))
+
+    credits_text = Font_credits_text.render("developed and designed", True, COLOR_BLACK)
+    credits_text_2 = Font_credits_text.render("developed and designed", True, COLOR_PINK)
+    credits_text_name = Font_credits_text.render("by Anna Semeriuk", True, COLOR_BLACK)
+    credits_text_name_2 = Font_credits_text.render("by Anna Semeriuk", True, COLOR_PINK)
+
+    credits_text_rect = credits_text.get_rect(center=(rect_center_x + 2, y_position + 270))
+    credits_text_2_rect = credits_text_2.get_rect(center=(rect_center_x - 2, y_position + 270))
+    credits_text_name_rect = credits_text_name.get_rect(center=(rect_center_x + 2, y_position + 320))
+    credits_text_name_2_rect = credits_text_name_2.get_rect(center=(rect_center_x - 2, y_position + 320))
+
+    try:
+        button_x_img = pygame.image.load(button_path).convert_alpha()
+        button_x_img = pygame.transform.smoothscale(button_x_img, (26,26))
+    except Exception:
+        button_x_img = None
+    btn_margin = 10
+    if button_x_img:
+        button_rect = button_x_img.get_rect(topright=(x_position + rectangle_width - 40, y_position + 40))
+    else:
+        
+        button_rect = pygame.Rect(x_position + rectangle_width - 20, y_position + btn_margin, 20, 20)
+
+    while credits_running:
+
+        main_display.blit(show_credits_rect, (x_position, y_position))
+
+        main_display.blit(title, title_rect)
+        main_display.blit(title2, title2_rect)
+
+        main_display.blit(credits_text, credits_text_rect)
+        main_display.blit(credits_text_2, credits_text_2_rect)
+        main_display.blit(credits_text_name, credits_text_name_rect)
+        main_display.blit(credits_text_name_2, credits_text_name_2_rect)
+
+        main_display.blit(button_x_img, button_rect)
+
+        for event in pygame.event.get():
+            if event.type == pygame.KEYDOWN:
+                if event.key == K_ESCAPE:
+                    
+                    scroll_background()
+                    pygame.display.flip()
+                    credits_running = False
+                    return
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if button_rect.collidepoint(event.pos):
+                    
+                    scroll_background()
+                    pygame.display.flip()
+                    credits_running = False
+                    current_window = "menu"
+                    return
+        pygame.display.flip()
 
 
 
@@ -380,4 +465,7 @@ while playing:
     elif current_window == "try_again":
         # Show the "Try Again" screen
         show_try_again_screen()
+    
+    elif current_window == "credits":
+        show_credits_screen()
 
